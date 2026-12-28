@@ -17,11 +17,15 @@ class Chained
 		ruby2_keywords :method_missing if respond_to?(:ruby2_keywords, true)
 
 		def to_proc
+			chain = @chain
+			size = chain.size
 			::Proc.new do |val|
-				@chain.each do |method_name, args, block|
-					val = val.send method_name, *args, &block
+				i = 0
+				while i < size
+					name, args, block = chain[i]
+					val = val.send(name, *args, &block)
+					i += 1
 				end
-
 				val
 			end
 		end
